@@ -5,10 +5,11 @@ import numpy as np
 import os
 
 class GuitarPitchDataset(Dataset):
-    def __init__(self, audio_dir, sample_rate=22050, hop_length=512):
+    def __init__(self, audio_dir, sample_rate=22050, hop_length=512, max_frames=32):
         self.audio_dir = audio_dir
         self.sample_rate = sample_rate
         self.hop_length = hop_length
+        self.max_frames = max_frames
 
         self.file_list = [f for f in os.listdir(audio_dir) if f.endswith('.wav')]
 
@@ -25,6 +26,14 @@ class GuitarPitchDataset(Dataset):
         cqt = librosa.cqt(y, sr=self.sample_rate, hop_length=self.hop_length, n_bins=72)
         # scale to decibel
         cqt_db = librosa.amplitude_to_db(np.abs(cqt), ref=np.max)
+
+        if cqt_db.shape[1] > self.max_frames:
+            # if longer, cut it
+            cqt_db = cqt_db[:, :self.max_frames]
+        else:
+            # if shorter, add padding with -80dB
+            pad_width = self.max_frames - cqt_db.shape[1]
+            cqt_db = np.pad(cqt_db, ((0, 0), (0, pad_width)), mode='constant', constant_values=-80.0)
 
         x_tensor = torch.tensor(cqt_db, dtype=torch.float32).unsqueeze(0)
 
