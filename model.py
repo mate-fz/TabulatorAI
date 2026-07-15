@@ -37,7 +37,7 @@ class PitchDetectionCNN(nn.Module):
 
         return x
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     try:
         model = PitchDetectionCNN(num_classes=44)
 
