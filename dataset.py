@@ -6,7 +6,7 @@ import os
 import jams
 
 
-def _get_jams_name(wav_name: str) -> str:
+def _get_jams_name(wav_name):
     base_name = wav_name.replace('.wav', '')
     for suffix in ['_mic', '_mix', '_hex_pickup_debleeded', '_hex_pickup_original', '_mono_pickup_mix']:
         base_name = base_name.replace(suffix, '')
