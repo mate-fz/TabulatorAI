@@ -6,22 +6,21 @@ import os
 
 class GuitarDataset(Dataset):
     def __init__(self, file_paths):
-        # data loading
-        self.files_path = sorted(file_paths)
+        self.samples = []
+
+        # data loading to RAM
+        print("Loading data to RAM...")
+        for path in file_paths:
+            data = torch.load(path, weights_only=False)
+            feature = data['feature'].unsqueeze(0)
+            target = data['target']
+            self.samples.append((feature, target))
 
     def __getitem__(self, idx):
-        data = torch.load(self.files_path[idx], weights_only=False)
-
-        # CQT feature: [84, 129] -> [1, 84, 129]
-        feature = data['feature'].unsqueeze(0)
-
-        # piano roll target: [84, 129]
-        target = data['target']
-
-        return feature, target
+        return self.samples[idx]
 
     def __len__(self):
-        return len(self.files_path)
+        return len(self.samples)
 
 def get_dataloaders(processed_dir, batch_size=32, val_ratio=0.2, num_workers=2, seed=42):
     all_files = sorted(glob(os.path.join(processed_dir, '*.pt')))
