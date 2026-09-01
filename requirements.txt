@@ -1,0 +1,11 @@
+torch
+torchvision
+torchaudio
+numpy
+librosa
+soundfile
+scipy
+pretty_midi
+jams
+tqdm
+matplotlib

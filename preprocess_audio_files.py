@@ -53,14 +53,14 @@ def process(audio_dir, annotation_dir, save_dir, sr=22050, hop_length=512, segme
             continue
 
         audio_signal, _ = librosa.load(audio_file, sr=sr)
-        audio_spec = librosa.cqt(y=audio_signal, sr=sr, hop_length=hop_length)
+        cqt = librosa.cqt(y=audio_signal, sr=sr, hop_length=hop_length)
 
         # convert to db spectrum and normalize
-        audio_db = (librosa.amplitude_to_db(np.abs(audio_spec), ref=np.max) + 80) / 80
+        audio_db = (librosa.amplitude_to_db(np.abs(cqt), ref=np.max) + 80) / 80
         audio_db = np.clip(audio_db, 0.0, 1.0) # security measure
 
         # create target matrix
-        n_frames = audio_spec.shape[1]
+        n_frames = cqt.shape[1]
         target_matrix = jams_to_piano_roll(jams_file, n_frames, sr=sr, hop_length=hop_length)
 
         segment_idx = 0
