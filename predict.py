@@ -30,7 +30,7 @@ def load_model():
     model = GuitarTranscriptionCNN().to(device)
 
     # map_location to load both on GPU and CPU
-    weights = torch.load('./checkpoints/best_model.pt', map_location=device)
+    weights = torch.load('./checkpoints/best_model.pt', map_location=device, weights_only=True)
     model.load_state_dict(weights)
 
     model.eval()
@@ -113,4 +113,16 @@ def piano_roll_to_midi(prediction_matrix, output_midi_path, sr=22050, hop_length
 
 
 if __name__ == "__main__":
+    audio_file = 'test_audio/test.wav'
+    output_midi_path = 'transcription.mid'
+
+    print('Loading model...')
     model, device = load_model()
+
+    print(f'Predicting on {audio_file}...')
+    prediction_matrix = predict_audio(model, device, audio_file)
+
+    print(f'Generating MIDI file to {output_midi_path}...')
+    piano_roll_to_midi(prediction_matrix, output_midi_path, threshold=0.65, min_duration=0.08)
+
+    print(f'DONE: MIDI file is saved to {output_midi_path}')
